@@ -1,0 +1,82 @@
+============================================================
+HTLC SCRIPT TEST SUITE
+============================================================
+
+Secret preimage : 'atomic_swap_secret_12345'
+HASH160(secret) : 9951b0ffc682dd06400f2d05e7fb35ad69d2937d
+Alice pubkey    : 0209c369b3165e4b81b586854fcfd76b0cf3dd1b19366fe282d7dd0e11f2684905
+Bob pubkey      : 027ac47ffb7ac9d2f1b7a2e6d8a44d53b8d8bab1bb35633649a3793ee7387c4166
+Current time    : 1775217365  (Unix)
+Locktime (CLTV) : 1775218625  (+21 min)
+
+Locking script (103 bytes):
+  63a9149951b0ffc682dd06400f2d05e7fb35ad69d2937d88210209c369b3165e4b81b586854fcfd76b0cf3dd1b19366fe282d7dd0e11f2684905ac6704c1afcf69b17521027ac47ffb7ac9d2f1b7a2e6d8a44d53b8d8bab1bb35633649a3793ee7387c4166ac68
+
+--------------------------------------------------
+Test 1: Alice claims — valid preimage + valid sig (before expiry)
+  Unlocking script (133 bytes): 4830387135e2130455ff2ab4b7c44a288f724ef4d79c0898236d47d50dec2dedb2cadbd7f7e0c601c04723337a2737448c413c179502d1e2247e2e23cbfe98f2f32d0c50a30a5dce01210209c369b3165e4b81b586854fcfd76b0cf3dd1b19366fe282d7dd0e11f26849051861746f6d69635f737761705f7365637265745f313233343551
+  Result: PASS ✓
+
+--------------------------------------------------
+Test 2: Alice claims — WRONG preimage
+  Result: PASS ✓  (correctly rejected — OP_EQUALVERIFY: 9951b0ffc682dd06400f2d05e7fb35ad69d2937d != 7882c8c9ad78347e9cfe84fb19f087d0057a6a59)
+
+--------------------------------------------------
+Test 3: Alice claims — correct preimage, INVALID signature
+  Result: PASS ✓  (stack top: FALSE)
+
+--------------------------------------------------
+Test 4: Bob refund — AFTER timelock expires
+  Unlocking script (108 bytes): 48309b5990d1883508c4901e700bd3ecd60f5ca956564579f639ca04f512311cdc688d3a47721190c94546c81cba511313c853197f7748ef14ebd964b9210fa0b93b53aa666dc7fe0121027ac47ffb7ac9d2f1b7a2e6d8a44d53b8d8bab1bb35633649a3793ee7387c416600
+  Result: PASS ✓
+
+--------------------------------------------------
+Test 5: Bob refund — BEFORE timelock expires
+  Result: PASS ✓  (correctly rejected — CLTV: current_time 1775217365 < locktime 1775218625)
+
+============================================================
+ALL TESTS PASSED ✓
+============================================================
+
+JSON Output:
+{
+  "htlc_parameters": {
+    "secret_preimage": "atomic_swap_secret_12345",
+    "secret_hash_hex": "9951b0ffc682dd06400f2d05e7fb35ad69d2937d",
+    "locktime_unix": 1775218625,
+    "locktime_human": "21 minutes from test execution",
+    "alice_pubkey": "0209c369b3165e4b81b586854fcfd76b0cf3dd1b19366fe282d7dd0e11f2684905",
+    "bob_pubkey": "027ac47ffb7ac9d2f1b7a2e6d8a44d53b8d8bab1bb35633649a3793ee7387c4166"
+  },
+  "locking_script": {
+    "hex": "63a9149951b0ffc682dd06400f2d05e7fb35ad69d2937d88210209c369b3165e4b81b586854fcfd76b0cf3dd1b19366fe282d7dd0e11f2684905ac6704c1afcf69b17521027ac47ffb7ac9d2f1b7a2e6d8a44d53b8d8bab1bb35633649a3793ee7387c4166ac68",
+    "length_bytes": 103,
+    "description": "OP_IF  OP_HASH160 <H(secret)> OP_EQUALVERIFY <AliceKey> OP_CHECKSIG  OP_ELSE  <locktime> OP_CLTV OP_DROP <BobKey> OP_CHECKSIG  OP_ENDIF"
+  },
+  "alice_claim_script": {
+    "hex": "4830387135e2130455ff2ab4b7c44a288f724ef4d79c0898236d47d50dec2dedb2cadbd7f7e0c601c04723337a2737448c413c179502d1e2247e2e23cbfe98f2f32d0c50a30a5dce01210209c369b3165e4b81b586854fcfd76b0cf3dd1b19366fe282d7dd0e11f26849051861746f6d69635f737761705f7365637265745f313233343551",
+    "length_bytes": 133,
+    "stack_bottom_to_top": [
+      "<alice_sig>",
+      "<alice_pubkey>",
+      "<preimage>",
+      "OP_1"
+    ]
+  },
+  "bob_refund_script": {
+    "hex": "48309b5990d1883508c4901e700bd3ecd60f5ca956564579f639ca04f512311cdc688d3a47721190c94546c81cba511313c853197f7748ef14ebd964b9210fa0b93b53aa666dc7fe0121027ac47ffb7ac9d2f1b7a2e6d8a44d53b8d8bab1bb35633649a3793ee7387c416600",
+    "length_bytes": 108,
+    "stack_bottom_to_top": [
+      "<bob_sig>",
+      "<bob_pubkey>",
+      "OP_0"
+    ]
+  },
+  "test_results": {
+    "test_1_alice_valid_claim": "PASS",
+    "test_2_alice_wrong_preimage": "PASS",
+    "test_3_alice_bad_sig": "PASS",
+    "test_4_bob_after_expiry": "PASS",
+    "test_5_bob_before_expiry": "PASS"
+  }
+}
